@@ -47,12 +47,12 @@
     "ufo": "^1.6.1"
   },
   "devDependencies": {
-    "@nuxt/devtools": "4.2.0",
+    "@nuxt/devtools": "4.2.2",
     "@nuxt/eslint-config": "1.17.0",
     "@nuxt/module-builder": "1.0.4",
     "@nuxt/schema": "4.7.0",
     "@nuxt/test-utils": "4.4.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@vue/test-utils": "2.6.0",
     "bumpp": "12.3.0",
     "changelogithub": "15.0.5",
