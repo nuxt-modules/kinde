@@ -47,7 +47,7 @@
     "ufo": "^1.6.1"
   },
   "devDependencies": {
-    "@nuxt/devtools": "4.2.2",
+    "@nuxt/devtools": "4.3.0",
     "@nuxt/eslint-config": "1.17.0",
     "@nuxt/module-builder": "1.0.4",
     "@nuxt/schema": "4.7.1",
@@ -61,7 +61,7 @@
     "nuxt": "4.7.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.0"
   },
   "devEngines": {
     "runtime": {
@@ -71,7 +71,7 @@
     },
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.26.0",
       "onFail": "download"
     }
   }
