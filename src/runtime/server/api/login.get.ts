@@ -1,5 +1,6 @@
-import { defineEventHandler, sendRedirect, getQuery, useRuntimeConfig } from 'nuxt/server'
+import { defineEventHandler, getRequestURL, sendRedirect, getQuery, useRuntimeConfig } from 'nuxt/server'
 import { getKindeClient } from '../utils/client'
+import { safeRedirectPath } from '../utils/redirect'
 
 export default defineEventHandler(async (event) => {
   const { kinde: kindeSettings } = useRuntimeConfig()
@@ -7,8 +8,9 @@ export default defineEventHandler(async (event) => {
 
   const sessionManager = event.context.kinde.sessionManager
 
-  if (query.postLoginRedirectURL) {
-    sessionManager.setSessionItem('post-login-redirect-url', query.postLoginRedirectURL)
+  const postLoginRedirectURL = safeRedirectPath(query.postLoginRedirectURL, getRequestURL(event).origin)
+  if (postLoginRedirectURL) {
+    sessionManager.setSessionItem('post-login-redirect-url', postLoginRedirectURL)
   }
 
   const loginURL = await getKindeClient().login(sessionManager, {
