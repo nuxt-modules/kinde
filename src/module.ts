@@ -38,6 +38,14 @@ export interface ModuleOptions {
   logoutRedirectURL?: string
   postLoginRedirectURL?: string
   audience?: string
+  /**
+   * Hosts whose sign-in round trip should come back to the same host instead of
+   * `redirectURL`, for preview deployments. A leading dot matches any subdomain
+   * (`.workers.dev`); anything else must match the host exactly. Each host also needs an
+   * allowed callback URL in Kinde. Can be set with `NUXT_KINDE_PREVIEW_AUTH_HOSTS`
+   * (comma-separated).
+   */
+  previewAuthHosts?: string[]
   debug?: boolean
 }
 
@@ -73,6 +81,7 @@ export default defineNuxtModule<ModuleOptions>({
     logoutRedirectURL: '',
     postLoginRedirectURL: '',
     audience: '',
+    previewAuthHosts: [],
     debug: nuxt.options.dev || !!nuxt.options.debug,
   }),
   async setup(options, nuxt) {
@@ -87,6 +96,7 @@ export default defineNuxtModule<ModuleOptions>({
       postLoginRedirectURL: options.postLoginRedirectURL,
       clientSecret: options.clientSecret,
       audience: options.audience,
+      previewAuthHosts: (options.previewAuthHosts || []).join(','),
     })
 
     addTemplate({

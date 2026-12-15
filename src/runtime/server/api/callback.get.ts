@@ -1,11 +1,13 @@
 import { defineEventHandler, getRequestURL, sendRedirect, useRuntimeConfig } from 'nuxt/server'
-import { getKindeClient } from '../utils/client'
+import { getKindeClientForEvent } from '../utils/client'
+import { rebaseOntoPreview } from '../utils/preview'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
   const sessionManager = event.context.kinde.sessionManager
 
-  await getKindeClient().handleRedirectToApp(
+  const { client, preview } = getKindeClientForEvent(event)
+  await client.handleRedirectToApp(
     sessionManager,
     getRequestURL(event),
   )
@@ -17,5 +19,5 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, postLoginRedirectURL)
   }
 
-  return sendRedirect(event, config.kinde.postLoginRedirectURL || '/')
+  return sendRedirect(event, rebaseOntoPreview(config.kinde.postLoginRedirectURL || '/', preview))
 })
