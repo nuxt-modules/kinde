@@ -37,6 +37,16 @@ describe('nuxt 5', async () => {
     expect(res.headers.getSetCookie().some(cookie => cookie.startsWith('ac-state-key='))).toBe(true)
   })
 
+  it('ignores reserved OAuth parameters in the query', async () => {
+    const res = await fetch('/api/login?redirect_uri=https://evil.example.com/callback&client_id=other&audience=https://evil.example.com/api&org_code=123', { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    const location = new URL(res.headers.get('location')!)
+    expect(location.searchParams.getAll('redirect_uri')).toEqual(['http://localhost:3000/api/callback'])
+    expect(location.searchParams.getAll('client_id')).toEqual(['test-client-id'])
+    expect(location.searchParams.getAll('audience')).not.toContain('https://evil.example.com/api')
+    expect(location.searchParams.get('org_code')).toBe('123')
+  })
+
   it('redirects to kinde to register', async () => {
     const res = await fetch('/api/register', { redirect: 'manual' })
     expect(res.status).toBe(302)
