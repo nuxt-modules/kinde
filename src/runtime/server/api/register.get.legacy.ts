@@ -1,5 +1,6 @@
 import { defineEventHandler, sendRedirect, getQuery } from 'h3'
 import { getKindeClient } from '../utils/client.legacy'
+import { authUrlParamsFromQuery } from '../utils/auth-url-params'
 import { useRuntimeConfig } from '#imports'
 
 export default defineEventHandler(async (event) => {
@@ -14,8 +15,8 @@ export default defineEventHandler(async (event) => {
 
   const registerURL = await getKindeClient().register(sessionManager, {
     authUrlParams: {
+      ...authUrlParamsFromQuery(query),
       audience: kindeSettings.audience,
-      ...query,
     },
   })
   await sendRedirect(event, registerURL.href)
