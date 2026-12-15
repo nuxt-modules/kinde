@@ -76,4 +76,19 @@ describe('nuxt 5', async () => {
     expect(res.status).toBe(302)
     expect(res.headers.get('location')).toBe('/api/login')
   })
+
+  it('sends an invitation link on a protected page to registration', async () => {
+    const res = await fetch('/protected?invitation_code=inv_123', { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/api/register?invitation_code=inv_123&is_invitation=true')
+  })
+
+  it('registers with the invitation when logging in with an invitation code', async () => {
+    const res = await fetch('/api/login?invitation_code=inv_123', { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    const location = new URL(res.headers.get('location')!)
+    expect(location.searchParams.get('start_page')).toBe('registration')
+    expect(location.searchParams.get('invitation_code')).toBe('inv_123')
+    expect(location.searchParams.get('is_invitation')).toBe('true')
+  })
 })

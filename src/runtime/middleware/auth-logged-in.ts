@@ -1,4 +1,5 @@
 import type { NitroRouteRules } from 'nitropack'
+import { withQuery } from 'ufo'
 import endpoints from '#build/kinde-routes.config.mjs'
 import { hasKindeRouteRules } from '#build/kinde-route-rules.mjs'
 import type { AccessResponse } from '../types'
@@ -12,6 +13,19 @@ function rejectNavigation(statusCode: number, message: string) {
     })
   }
   return abortNavigation()
+}
+
+/**
+ * A Kinde invitation link lands on the app with `?invitation_code=`. Send it to registration
+ * with the code, so the invited person joins the organization instead of seeing the
+ * standard sign-in page.
+ */
+function loginRedirectFor(to: { query: Record<string, unknown> }, fallback?: string) {
+  const invitationCode = to.query.invitation_code
+  if (typeof invitationCode === 'string' && invitationCode) {
+    return withQuery(endpoints.register, { invitation_code: invitationCode, is_invitation: 'true' })
+  }
+  return fallback
 }
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
@@ -30,7 +44,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   if (!hasKindeRouteRules) {
     // not logged in, deny access
     if (!nuxt.$auth.loggedIn) {
-      return denyAccess(endpoints.login, true)
+      return denyAccess(loginRedirectFor(to, endpoints.login), true)
     }
     // allow access
     return
@@ -54,7 +68,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
   // always deny access if not logged in
   if (!nuxt.$auth.loggedIn) {
-    return denyAccess(kindeConfig?.redirectUrl || endpoints.login, kindeConfig?.external ?? true)
+    return denyAccess(loginRedirectFor(to, kindeConfig?.redirectUrl || endpoints.login), kindeConfig?.external ?? true)
   }
 
   // if no config or public route, allow access
