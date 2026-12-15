@@ -1,5 +1,6 @@
 import { defineEventHandler, getRequestURL, sendRedirect } from 'h3'
-import { getKindeClient } from '../utils/client.legacy'
+import { getKindeClientForEvent } from '../utils/client.legacy'
+import { rebaseOntoPreview } from '../utils/preview'
 import { useRuntimeConfig } from '#imports'
 
 const config = useRuntimeConfig()
@@ -7,7 +8,8 @@ const config = useRuntimeConfig()
 export default defineEventHandler(async (event) => {
   const sessionManager = event.context.kinde.sessionManager
 
-  await getKindeClient().handleRedirectToApp(
+  const { client, preview } = getKindeClientForEvent(event)
+  await client.handleRedirectToApp(
     sessionManager,
     getRequestURL(event),
   )
@@ -20,5 +22,5 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  await sendRedirect(event, config.kinde.postLoginRedirectURL || '/')
+  await sendRedirect(event, rebaseOntoPreview(config.kinde.postLoginRedirectURL || '/', preview))
 })

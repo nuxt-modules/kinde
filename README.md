@@ -86,6 +86,20 @@ export default defineNuxtConfig({
 
 That's it! You can now use Nuxt Kinde in your Nuxt app ✨
 
+### Preview deployments
+
+Preview deployments are usually served from a different host than `redirectURL`, so sign-in would always return to production. List the preview hosts in `previewAuthHosts` and the callback and logout URLs follow the request's host instead. A leading dot matches any subdomain; anything else must match the host exactly.
+
+```ts
+export default defineNuxtConfig({
+  kinde: {
+    previewAuthHosts: ['.workers.dev', 'staging.example.com'],
+  }
+})
+```
+
+Or set `NUXT_KINDE_PREVIEW_AUTH_HOSTS=".workers.dev,staging.example.com"`. Kinde still checks the callback against your application's allowed callback URLs, so add each preview host's callback URL there too.
+
 ## Composables
 
 ### useAuth

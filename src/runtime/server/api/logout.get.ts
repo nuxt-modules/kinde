@@ -1,8 +1,8 @@
 import { defineEventHandler, sendRedirect } from 'nuxt/server'
-import { getKindeClient } from '../utils/client'
+import { getKindeClientForEvent } from '../utils/client'
 
 export default defineEventHandler(async (event) => {
-  const logoutURL = await getKindeClient().logout(
+  const logoutURL = await getKindeClientForEvent(event).client.logout(
     event.context.kinde!.sessionManager,
   )
   return sendRedirect(event, logoutURL.href)

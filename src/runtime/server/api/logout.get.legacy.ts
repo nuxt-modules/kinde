@@ -1,8 +1,8 @@
 import { defineEventHandler, sendRedirect } from 'h3'
-import { getKindeClient } from '../utils/client.legacy'
+import { getKindeClientForEvent } from '../utils/client.legacy'
 
 export default defineEventHandler(async (event) => {
-  const logoutURL = await getKindeClient().logout(
+  const logoutURL = await getKindeClientForEvent(event).client.logout(
     event.context.kinde!.sessionManager,
   )
   await sendRedirect(event, logoutURL.href)

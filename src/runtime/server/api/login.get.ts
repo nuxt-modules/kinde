@@ -1,5 +1,5 @@
 import { defineEventHandler, sendRedirect, getQuery, useRuntimeConfig } from 'nuxt/server'
-import { getKindeClient } from '../utils/client'
+import { getKindeClientForEvent } from '../utils/client'
 
 export default defineEventHandler(async (event) => {
   const { kinde: kindeSettings } = useRuntimeConfig()
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     sessionManager.setSessionItem('post-login-redirect-url', query.postLoginRedirectURL)
   }
 
-  const loginURL = await getKindeClient().login(sessionManager, {
+  const loginURL = await getKindeClientForEvent(event).client.login(sessionManager, {
     authUrlParams: {
       audience: kindeSettings.audience,
       ...query,

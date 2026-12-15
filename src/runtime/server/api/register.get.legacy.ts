@@ -1,5 +1,5 @@
 import { defineEventHandler, sendRedirect, getQuery } from 'h3'
-import { getKindeClient } from '../utils/client.legacy'
+import { getKindeClientForEvent } from '../utils/client.legacy'
 import { useRuntimeConfig } from '#imports'
 
 export default defineEventHandler(async (event) => {
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     sessionManager.setSessionItem('post-login-redirect-url', query.postLoginRedirectURL)
   }
 
-  const registerURL = await getKindeClient().register(sessionManager, {
+  const registerURL = await getKindeClientForEvent(event).client.register(sessionManager, {
     authUrlParams: {
       audience: kindeSettings.audience,
       ...query,
