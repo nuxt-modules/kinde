@@ -11,11 +11,18 @@ export default defineEventHandler(async (event) => {
     sessionManager.setSessionItem('post-login-redirect-url', query.postLoginRedirectURL)
   }
 
-  const loginURL = await getKindeClient().login(sessionManager, {
+  // A Kinde invitation link: register with the code so the invited person joins the organization.
+  const invitationCode = typeof query.invitation_code === 'string' && query.invitation_code ? query.invitation_code : undefined
+  const options = {
     authUrlParams: {
       audience: kindeSettings.audience,
       ...query,
+      ...(invitationCode ? { is_invitation: 'true' } : {}),
     },
-  })
+  }
+  const client = getKindeClient()
+  const loginURL = invitationCode
+    ? await client.register(sessionManager, options)
+    : await client.login(sessionManager, options)
   return sendRedirect(event, loginURL.href)
 })
