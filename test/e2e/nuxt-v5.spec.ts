@@ -37,6 +37,35 @@ describe('nuxt 5', async () => {
     expect(res.headers.getSetCookie().some(cookie => cookie.startsWith('ac-state-key='))).toBe(true)
   })
 
+  it('opts log in and register in to expired link recovery', async () => {
+    for (const path of ['/api/login', '/api/register']) {
+      const res = await fetch(path, { redirect: 'manual' })
+      const location = new URL(res.headers.get('location')!)
+      expect(location.searchParams.get('supports_reauth')).toBe('true')
+      expect(location.searchParams.has('reauth_state')).toBe(false)
+    }
+  })
+
+  it('retries an expired link in the organization it was for', async () => {
+    const reauthState = Buffer.from(JSON.stringify({ org_code: 'org_1234abcd', client_id: 'test-client-id' })).toString('base64')
+    const callback = await fetch(`/api/callback?${new URLSearchParams({ error: 'login_link_expired', reauth_state: reauthState })}`, { redirect: 'manual' })
+    expect(callback.status).toBe(302)
+    expect(callback.headers.get('location')).toBe(`/api/login?${new URLSearchParams({ reauth_state: reauthState })}`)
+
+    const login = await fetch(callback.headers.get('location')!, { redirect: 'manual' })
+    expect(login.status).toBe(302)
+    const location = new URL(login.headers.get('location')!)
+    expect(location.searchParams.get('supports_reauth')).toBe('true')
+    expect(location.searchParams.get('reauth_state')).toBe(reauthState)
+    expect(location.searchParams.get('org_code')).toBe('org_1234abcd')
+  })
+
+  it('sends an expired link without a reauth state to log in', async () => {
+    const res = await fetch('/api/callback?error=login_link_expired', { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/api/login')
+  })
+
   it('redirects to kinde to register', async () => {
     const res = await fetch('/api/register', { redirect: 'manual' })
     expect(res.status).toBe(302)

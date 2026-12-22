@@ -1,5 +1,6 @@
 import { defineEventHandler, sendRedirect, getQuery, useRuntimeConfig } from 'nuxt/server'
 import { getKindeClient } from '../utils/client'
+import { withReauthParams } from '../utils/reauth'
 
 export default defineEventHandler(async (event) => {
   const { kinde: kindeSettings } = useRuntimeConfig()
@@ -12,10 +13,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const loginURL = await getKindeClient().login(sessionManager, {
-    authUrlParams: {
+    authUrlParams: withReauthParams({
       audience: kindeSettings.audience,
       ...query,
-    },
+    }),
   })
   return sendRedirect(event, loginURL.href)
 })

@@ -1,11 +1,20 @@
-import { defineEventHandler, getRequestURL, sendRedirect } from 'h3'
+import { defineEventHandler, getQuery, getRequestURL, sendRedirect } from 'h3'
 import { getKindeClient } from '../utils/client.legacy'
+import { reauthLoginRedirect } from '../utils/reauth'
+// @ts-expect-error virtual file
+import endpoints from 'kinde-routes.mjs'
 import { useRuntimeConfig } from '#imports'
 
 const config = useRuntimeConfig()
 
 export default defineEventHandler(async (event) => {
   const sessionManager = event.context.kinde.sessionManager
+
+  const reauthRedirect = reauthLoginRedirect(getQuery(event), endpoints.login)
+  if (reauthRedirect) {
+    await sendRedirect(event, reauthRedirect)
+    return
+  }
 
   await getKindeClient().handleRedirectToApp(
     sessionManager,
