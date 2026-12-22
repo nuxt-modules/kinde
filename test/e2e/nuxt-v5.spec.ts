@@ -52,8 +52,22 @@ describe('nuxt 5', async () => {
     expect(res.headers.getSetCookie()).toContainEqual(expect.stringMatching(/^access_token=;/))
   })
 
-  it('rejects the callback without a pending login', async () => {
-    const res = await fetch('/api/callback', { redirect: 'manual' })
+  it('sends a replayed callback without a session to log in', async () => {
+    const res = await fetch('/api/callback?code=used-code&state=used-state', { redirect: 'manual' })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/api/login')
+  })
+
+  it('sends a callback with a mismatched state to log in', async () => {
+    const login = await fetch('/api/login', { redirect: 'manual' })
+    const cookie = login.headers.getSetCookie().map(c => c.split(';')[0]).join('; ')
+    const res = await fetch('/api/callback?code=some-code&state=wrong-state', { redirect: 'manual', headers: { cookie } })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/api/login')
+  })
+
+  it('still fails a callback reporting an error', async () => {
+    const res = await fetch('/api/callback?error=access_denied', { redirect: 'manual' })
     expect(res.status).toBe(500)
   })
 
